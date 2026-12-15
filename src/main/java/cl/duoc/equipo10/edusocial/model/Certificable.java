@@ -1,4 +1,4 @@
 package cl.duoc.equipo10.edusocial.model;
 
-public class Profesor {
+public interface Certificable {
 }
