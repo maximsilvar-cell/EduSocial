@@ -19,7 +19,7 @@ EXCEPTION
         IF SQLCODE != -942 THEN RAISE; END IF;
 END;
 /
-
+//Lol
 CREATE TABLE tipo_matricula (
                                 id_tipo      NUMBER(2)     NOT NULL,
                                 descripcion  VARCHAR2(20)  NOT NULL,
