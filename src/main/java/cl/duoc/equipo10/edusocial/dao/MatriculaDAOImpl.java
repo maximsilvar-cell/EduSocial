@@ -44,6 +44,13 @@ public class MatriculaDAOImpl implements MatriculaDAO {
     private static final String SQL_APODERADO_INSERTAR =
             "INSERT INTO apoderado (rut, nombre, telefono) VALUES (?, ?, ?)";
 
+    private static final String SQL_RUT_DE_MATRICULA =
+            "SELECT rut_apoderado FROM matricula WHERE id = ?";
+
+    private static final String SQL_APODERADO_ELIMINAR_HUERFANO =
+            "DELETE FROM apoderado a WHERE a.rut = ? "
+                    + "AND NOT EXISTS (SELECT 1 FROM matricula m WHERE m.rut_apoderado = a.rut)";
+
     // ----------------------------------------------------------------
 
     @Override
@@ -151,12 +158,34 @@ public class MatriculaDAOImpl implements MatriculaDAO {
 
     @Override
     public void eliminar(int id) throws PersistenciaException {
-        int filasEliminadas;
-        try (Connection con = conectar();
-             PreparedStatement ps = con.prepareStatement(SQL_ELIMINAR)) {
-
-            ps.setInt(1, id);
-            filasEliminadas = ps.executeUpdate();
+        int filasEliminadas = 0;
+        try (Connection con = conectar()) {
+            con.setAutoCommit(false);
+            try {
+                String rut = null;
+                try (PreparedStatement ps = con.prepareStatement(SQL_RUT_DE_MATRICULA)) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            rut = rs.getString(1);
+                        }
+                    }
+                }
+                try (PreparedStatement ps = con.prepareStatement(SQL_ELIMINAR)) {
+                    ps.setInt(1, id);
+                    filasEliminadas = ps.executeUpdate();
+                }
+                if (filasEliminadas > 0 && rut != null) {
+                    try (PreparedStatement ps = con.prepareStatement(SQL_APODERADO_ELIMINAR_HUERFANO)) {
+                        ps.setString(1, rut);
+                        ps.executeUpdate();
+                    }
+                }
+                con.commit();
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
         } catch (SQLException e) {
             throw new PersistenciaException("No fue posible eliminar la matrícula con ID " + id
                     + " de la base de datos.", e);
