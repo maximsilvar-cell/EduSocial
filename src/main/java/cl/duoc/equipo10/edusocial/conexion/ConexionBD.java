@@ -6,8 +6,8 @@ import java.sql.SQLException;
 
 public class ConexionBD {
     private static final String URL = "jdbc:oracle:thin:@localhost:1521/xe";
-    private static final String USUARIO = "TU_USUARIO";
-    private static final String CLAVE = "TU_CLAVE";
+    private static final String USUARIO = "EXAMENTRANS";
+    private static final String CLAVE = "EXAMENTRANS";
 
     private ConexionBD() {
     }
